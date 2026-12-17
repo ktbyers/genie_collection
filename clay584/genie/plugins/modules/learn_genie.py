@@ -1,6 +1,7 @@
 #!/usr/bin/python
 
-# Copyright: (c) 2020, Clay Curtis <jccurtis@presidio.com>
+# Copyright: (c) 2023, Clay Curtis <jccurtis@presidio.com>
+# Copyright: (c) 2026, Kirk Byers <ktbyers@twb-tech.com>
 # GNU General Public License v3.0+ (see COPYING or https://www.gnu.org/licenses/gpl-3.0.txt)
 
 ANSIBLE_METADATA = {
@@ -91,7 +92,6 @@ import json
 import importlib
 from pathlib import Path
 from ansible.module_utils.basic import AnsibleModule
-from ansible.errors import AnsibleError
 from ansible.module_utils.six import string_types
 from ansible.module_utils._text import to_native
 
@@ -103,6 +103,10 @@ try:
     HAS_GENIE = True
 except ImportError:
     HAS_GENIE = False
+
+
+class AnsibleError(Exception):
+     pass
 
 if not HAS_GENIE:
     raise AnsibleError(
@@ -253,7 +257,7 @@ def run_module():
             this_class = getattr(this_module, package_name)
             this_excludes = this_class.exclude
             default_excludes.update({i: this_excludes})
-        except AttributeError:
+        except (AttributeError, ModuleNotFoundError):
             default_excludes.update({i: []})
 
         # this_module = __import__(modulename)
@@ -270,15 +274,15 @@ def run_module():
         )
 
     # Is the feature supported on the OS that was provided from the user?
-    for f in ops_json.items():
-        if feature == f[0]:
-            if os not in [k for k, _ in f[1].items()]:
-                raise AnsibleError(
-                    "The {0} feature entered is not supported on {1}.\nCurrently supported features & platforms:\n{2}".format(
-                        feature, os,
-                        "https://pubhub.devnetcloud.com/media/genie-feature-browser/docs/#/models",
-                    )
-                )
+#    for f in ops_json.items():
+#        if feature == f[0]:
+#            if os not in [k for k, _ in f[1].items()]:
+#                raise AnsibleError(
+#                    "The {0} feature entered is not supported on {1}.\nCurrently supported features & platforms:\n{2}".format(
+#                        feature, os,
+#                        "https://pubhub.devnetcloud.com/media/genie-feature-browser/docs/#/models",
+#                    )
+#                )
 
     testbed = {
         "devices": {
